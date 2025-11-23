@@ -41,9 +41,7 @@ def get_default(*, db_session, project_id: int) -> CostModel:
 
 def get_all(*, db_session, project_id: int) -> list[CostModel]:
     """Returns all cost models."""
-    if project_id:
-        return db_session.query(CostModel).filter(CostModel.project_id == project_id)
-    return db_session.query(CostModel)
+    return db_session.query(CostModel).all()
 
 
 def get_cost_model_activity_by_id(*, db_session, cost_model_activity_id: int) -> CostModelActivity:
@@ -141,9 +139,6 @@ def update(*, db_session, cost_model_in: CostModelUpdate, cost_model_id: int) ->
     for activity, activity_in in update_activities:
         activity.response_time_seconds = activity_in.response_time_seconds
         activity.enabled = activity_in.enabled
-        activity.plugin_event = plugin_service.get_plugin_event_by_id(
-            db_session=db_session, plugin_event_id=activity_in.plugin_event.id
-        )
 
     for activity in delete_activities:
         cost_model_service.delete_cost_model_activity(
