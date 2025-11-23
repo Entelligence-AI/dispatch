@@ -20,12 +20,12 @@ log = logging.getLogger(__name__)
 def has_unique_plugin_event(cost_model_in: CostModelRead) -> bool:
     seen = set()
     for activity in cost_model_in.activities:
-        if activity.plugin_event.id in seen:
+        if activity.response_time_seconds in seen:
             log.warning(
-                f"Duplicate plugin event id detected. Please ensure all plugin events are unique for each cost model. Duplicate id: {activity.plugin_event.id}"
+                f"Duplicate response time detected. Please ensure all response times are unique for each cost model. Duplicate time: {activity.response_time_seconds}"
             )
             return False
-        seen.add(activity.plugin_event.id)
+        seen.add(activity.response_time_seconds)
     return True
 
 
@@ -106,8 +106,6 @@ def delete(*, db_session, cost_model_id: int):
 
 def update(*, db_session, cost_model_in: CostModelUpdate, cost_model_id: int) -> CostModel:
     """Updates a cost model."""
-    if not has_unique_plugin_event(cost_model_in):
-        raise KeyError("Unable to update cost model. Duplicate plugin event ids detected.")
 
     cost_model = get_cost_model_by_id(db_session=db_session, cost_model_id=cost_model_id)
     if not cost_model:
@@ -170,8 +168,6 @@ def update(*, db_session, cost_model_in: CostModelUpdate, cost_model_id: int) ->
 
 def create(*, db_session, cost_model_in: CostModelCreate) -> CostModel:
     """Creates a new cost model."""
-    if not has_unique_plugin_event(cost_model_in):
-        raise KeyError("Unable to update cost model. Duplicate plugin event ids detected.")
 
     project = project_service.get_by_name_or_raise(
         db_session=db_session, project_in=cost_model_in.project
