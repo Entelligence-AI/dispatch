@@ -104,12 +104,12 @@ def delete(*, db_session, cost_model_id: int):
     db_session.commit()
 
 
-def update(*, db_session, cost_model_in: CostModelUpdate) -> CostModel:
+def update(*, db_session, cost_model_in: CostModelUpdate, cost_model_id: int) -> CostModel:
     """Updates a cost model."""
     if not has_unique_plugin_event(cost_model_in):
         raise KeyError("Unable to update cost model. Duplicate plugin event ids detected.")
 
-    cost_model = get_cost_model_by_id(db_session=db_session, cost_model_id=cost_model_in.id)
+    cost_model = get_cost_model_by_id(db_session=db_session, cost_model_id=cost_model_id)
     if not cost_model:
         raise ValueError("Unable to update cost model. No cost model found with that id.")
 
