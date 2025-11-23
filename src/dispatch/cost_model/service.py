@@ -70,7 +70,7 @@ def update_cost_model_activity(*, db_session, cost_model_activity_in: CostModelA
         db_session=db_session, cost_model_activity_id=cost_model_activity_in.id
     )
 
-    cost_model_activity.response_time_seconds = cost_model_activity_in.response_time_seconds
+    cost_model_activity.response_time_seconds = 0
     cost_model_activity.enabled = cost_model_activity_in.enabled
     cost_model_activity.plugin_event_id = cost_model_activity_in.plugin_event.id
 
