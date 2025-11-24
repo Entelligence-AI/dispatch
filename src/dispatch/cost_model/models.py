@@ -43,7 +43,7 @@ class CostModelActivity(Base):
     id = Column(Integer, primary_key=True)
     plugin_event_id = Column(Integer, ForeignKey(PluginEvent.id, ondelete="CASCADE"))
     plugin_event = relationship(PluginEvent, backref="plugin_event")
-    response_time_seconds = Column(Integer, default=300)
+    response_time_seconds = Column(Integer, default=0)
     enabled = Column(Boolean, default=True)
 
 
@@ -69,7 +69,7 @@ class CostModelActivityBase(DispatchBase):
     """Base class for cost model activity resources"""
 
     plugin_event: PluginEventRead
-    response_time_seconds: int | None = 300
+    response_time_seconds: int | None = None
     enabled: bool | None = Field(True, nullable=True)
 
 
