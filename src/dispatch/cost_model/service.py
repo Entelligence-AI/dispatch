@@ -34,7 +34,7 @@ def get_default(*, db_session, project_id: int) -> CostModel:
     return (
         db_session.query(CostModel)
         .filter(CostModel.project_id == project_id)
-        .order_by(CostModel.created_at.desc())
+        .order_by(CostModel.created_at.asc())
         .first()
     )
 
@@ -70,7 +70,7 @@ def update_cost_model_activity(*, db_session, cost_model_activity_in: CostModelA
         db_session=db_session, cost_model_activity_id=cost_model_activity_in.id
     )
 
-    cost_model_activity.response_time_seconds = cost_model_activity_in.response_time_seconds
+    cost_model_activity.response_time_seconds = 0
     cost_model_activity.enabled = cost_model_activity_in.enabled
     cost_model_activity.plugin_event_id = cost_model_activity_in.plugin_event.id
 
@@ -104,12 +104,12 @@ def delete(*, db_session, cost_model_id: int):
     db_session.commit()
 
 
-def update(*, db_session, cost_model_in: CostModelUpdate) -> CostModel:
+def update(*, db_session, cost_model_in: CostModelUpdate, cost_model_id: int) -> CostModel:
     """Updates a cost model."""
     if not has_unique_plugin_event(cost_model_in):
         raise KeyError("Unable to update cost model. Duplicate plugin event ids detected.")
 
-    cost_model = get_cost_model_by_id(db_session=db_session, cost_model_id=cost_model_in.id)
+    cost_model = get_cost_model_by_id(db_session=db_session, cost_model_id=cost_model_id)
     if not cost_model:
         raise ValueError("Unable to update cost model. No cost model found with that id.")
 
@@ -120,6 +120,8 @@ def update(*, db_session, cost_model_in: CostModelUpdate) -> CostModel:
     cost_model.updated_at = (
         cost_model_in.updated_at if cost_model_in.updated_at else datetime.utcnow()
     )
+
+    cost_model.updated_at = cost_model.created_at
 
     # Update all recognized activities. Delete all removed activities.
     update_activities = []
@@ -132,7 +134,6 @@ def update(*, db_session, cost_model_in: CostModelUpdate) -> CostModel:
                 update_activities.append((activity, activity_in))
                 cost_model_in.activities.pop(idx_in)
                 updated = True
-                break
         if updated:
             continue
 
