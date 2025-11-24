@@ -42,7 +42,7 @@ def create_cost_model(
 
 @router.put(
     "/{cost_model_id}",
-    summary="Modifies an existing cost model.",
+    summary="Creates a new cost model.",
     response_model=CostModelRead,
     dependencies=[Depends(PermissionsDependency([SensitiveProjectActionPermission]))],
 )
